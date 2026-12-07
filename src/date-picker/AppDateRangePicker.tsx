@@ -34,6 +34,7 @@ import type {
 import { useDatePickerOverlay } from './useDatePickerOverlay'
 import { useResolvedVisibleMonths } from './useResolvedVisibleMonths'
 import '../input-frame/AppInputFrame.css'
+import '../styles/picker-panel.css'
 import './AppDatePicker.css'
 
 type RangeEditTarget = 'start' | 'end'
@@ -356,12 +357,7 @@ export function AppDateRangePicker({
   const popup = overlay.visible && typeof document !== 'undefined' ? (
     <OverlayParentContext.Provider value={overlay.overlayTree.overlayId}>
       <div
-        className={[
-          'app-date-picker__popup',
-          'app-date-range-picker__popup',
-        ]
-          .filter(Boolean)
-          .join(' ')}
+        className="app-picker-popup app-date-picker__popup app-date-range-picker__popup"
         data-placement={overlay.position.placement}
         ref={overlayRef}
         style={getAnchoredOverlaySurfaceStyle({

@@ -2,6 +2,8 @@ import { useCallback } from 'react'
 import { useDemoI18n } from './DemoI18nContext'
 
 export const zhCNInteractiveText: Record<string, string> = {
+  'Complete date': '完整日期',
+  'Birthday (month and day)': '生日（仅月日）',
   Rail: '导航栏',
   'Title bar': '标题栏',
   Content: '内容',

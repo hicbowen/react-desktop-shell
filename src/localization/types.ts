@@ -336,6 +336,12 @@ export interface AppLocaleMessages {
     previousYears: string;
     nextYears: string;
     dialogLabel: string;
+    yearLabel: string;
+    monthLabel: string;
+    dayLabel: string;
+    jumpToYear: string;
+    monthDayPlaceholder: string;
+    noAvailableDate: string;
   };
   dateRangePicker: {
     startPlaceholder: string;

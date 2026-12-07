@@ -3,13 +3,16 @@ import {
   AppButton,
   AppDatePicker,
   AppDialog,
+  AppField,
   AppForm,
   AppFormField,
   formatAppDateISO,
   useAppForm,
   type AppDateValue,
+  type AppMonthDayValue,
 } from '../../../../src'
 import { DemoPage, DemoPreview, DemoSection } from '../../components/DemoPage'
+import { useDemoCopy } from '../../i18n/interactiveTranslations'
 
 const defaultDate = { year: 2026, month: 7, day: 16 }
 
@@ -19,7 +22,9 @@ function isWeekend(value: AppDateValue) {
 }
 
 export function DatePickerPage() {
+  const t = useDemoCopy()
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [birthday, setBirthday] = useState<AppMonthDayValue | null>({ month: 2, day: 29 })
   type DatePickerForm = {
     controlledDate: AppDateValue | null
     courseDate: AppDateValue | null
@@ -35,6 +40,24 @@ export function DatePickerPage() {
           <AppDatePicker />
           <AppDatePicker defaultValue={defaultDate} />
           <AppDatePicker allowClear defaultValue={defaultDate} />
+        </DemoPreview>
+      </DemoSection>
+
+      <DemoSection title="Wheel selection">
+        <DemoPreview className="demo-form-stack">
+          <AppField label={t('Complete date')}>
+            <AppDatePicker defaultValue={defaultDate} pickerMode="wheel" />
+          </AppField>
+          <AppField label={t('Birthday (month and day)')}>
+            <AppDatePicker
+              allowClear
+              onValueChange={setBirthday}
+              pickerMode="wheel"
+              precision="month-day"
+              value={birthday}
+            />
+            <code className="demo-note">{JSON.stringify(birthday)}</code>
+          </AppField>
         </DemoPreview>
       </DemoSection>
 

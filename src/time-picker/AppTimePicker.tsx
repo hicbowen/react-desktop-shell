@@ -144,7 +144,7 @@ export function AppTimePicker({
       <div
         aria-label={messages.timePicker.dialogLabel}
         aria-modal="false"
-        className="app-time-picker__popup"
+        className="app-picker-popup app-time-picker__popup"
         data-placement={overlay.position.placement}
         ref={overlayRef}
         role="dialog"
@@ -163,16 +163,16 @@ export function AppTimePicker({
           readOnly={readOnly}
           value={pendingValue}
         />
-        <footer className="app-time-picker__footer">
+        <footer className="app-time-picker__footer app-picker-panel__footer">
           <AppButton
-            className="app-time-picker__action"
+            className="app-time-picker__action app-picker-panel__action"
             onClick={cancel}
           >
             {messages.common.cancel}
           </AppButton>
           <AppButton
             appearance="primary"
-            className="app-time-picker__action"
+            className="app-time-picker__action app-picker-panel__action"
             disabled={!canApply}
             onClick={() => {
               if (!canApply) return

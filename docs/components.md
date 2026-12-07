@@ -1042,8 +1042,8 @@ actions, and dialog-local overlays.
 `minValue` and `maxValue` also constrain calendar month navigation.
 
 Click the month in the calendar header to choose a month directly, or click
-the year to browse and select a year, then choose its month. Click the active
-header control again or press Escape to return to the days. Browsing changes
+the year to browse and select a year, then choose its month. Close the chooser
+or press Escape to return to the days. Browsing changes
 the displayed month. Select a day to change the date value. The same navigation
 is available in `AppCalendar` and `AppDateRangePicker`.
 
@@ -1062,6 +1062,21 @@ When `name` is supplied, a hidden input submits `YYYY-MM-DD`. The visible
 formatted value remains locale-aware. `readOnly` allows opening the calendar
 for inspection but prevents selection and clearing; `disabled` prevents all
 interaction.
+
+Set `pickerMode="wheel"` for scrollable date columns. Use the wheel, touch, or
+the arrow keys to navigate. To jump to a year, click the selected year or press
+Enter or F2 in the year column, then type the year and press Enter.
+Changes are applied only on confirmation. Dismissing the popup discards them.
+
+Use `precision="month-day"` for yearless values such as annual birthdays. It
+uses the wheel and accepts `AppMonthDayValue` (`{ month, day }`) in the value,
+bounds, and availability callback. Bounds follow January-to-December order.
+February 29 is selectable. With `name`, the hidden input submits `--MM-DD`.
+
+```tsx
+<AppDatePicker pickerMode="wheel" defaultValue={{ year: 2026, month: 7, day: 16 }} />
+<AppDatePicker precision="month-day" name="birthday" defaultValue={{ month: 2, day: 29 }} />
+```
 
 ## Date range picker
 
@@ -2716,7 +2731,7 @@ Override variables on `.app-shell`, `.app-page`, `.app-rail`, and `.app-title-ba
 
 | Variable                           | Default               |
 | ---------------------------------- | --------------------- |
-| `--app-shell-chrome-bg`            | `#f3f3f3`             |
+| `--app-shell-chrome-bg`            | `#e8e9ec`             |
 | `--app-shell-content-bg`           | `#f7f8fa`             |
 | `--app-shell-surface-bg`           | `#ffffff`             |
 | `--app-shell-text-color`           | `#1f1f1f`             |
@@ -2744,8 +2759,8 @@ Override variables on `.app-shell`, `.app-page`, `.app-rail`, and `.app-title-ba
 | `--app-shell-pane-scrim-bg`        | `rgb(0 0 0 / 18%)`    |
 | `--app-shell-pane-shadow`          | Layered right shadow  |
 | `--app-shell-pane-content-reveal`  | `56px`                |
-| `--app-shell-content-margin`       | `0`                   |
-| `--app-shell-content-radius`       | `var(--rds-radius-overlay) 0 0 0` |
+| `--app-shell-content-margin`       | `0 4px 4px 0` (`0` in minimal mode) |
+| `--app-shell-content-radius`       | `var(--rds-radius-overlay)` (`0` in minimal mode) |
 | `--app-shell-content-border-color` | `var(--app-shell-border-color)` |
 | `--app-page-padding`               | `24px`                |
 | `--app-page-header-gap`            | `8px`                 |

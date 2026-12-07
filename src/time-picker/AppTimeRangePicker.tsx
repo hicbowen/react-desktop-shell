@@ -201,7 +201,7 @@ export function AppTimeRangePicker({
       <div
         aria-label={messages.timeRangePicker.dialogLabel}
         aria-modal="false"
-        className="app-time-picker__popup app-time-range-picker__popup"
+        className="app-picker-popup app-time-picker__popup app-time-range-picker__popup"
         data-placement={overlay.position.placement}
         ref={overlayRef}
         role="dialog"
@@ -245,7 +245,7 @@ export function AppTimeRangePicker({
           readOnly={readOnly}
           value={pending[editTarget]}
         />
-        <footer className="app-time-picker__footer">
+        <footer className="app-time-picker__footer app-picker-panel__footer">
           <div
             aria-live="polite"
             className={[
@@ -266,14 +266,14 @@ export function AppTimeRangePicker({
                   : messages.timeRangePicker.duration(duration)}
           </div>
           <AppButton
-            className="app-time-picker__action"
+            className="app-time-picker__action app-picker-panel__action"
             onClick={cancel}
           >
             {messages.common.cancel}
           </AppButton>
           <AppButton
             appearance="primary"
-            className="app-time-picker__action"
+            className="app-time-picker__action app-picker-panel__action"
             disabled={!canApply}
             onClick={() => {
               if (!canApply) return

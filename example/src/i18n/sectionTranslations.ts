@@ -12,6 +12,7 @@ const zhCNSectionText: Record<string, string> = {
   'Activity indicator': '活动任务指示器',
   'Surface active background work in compact application chrome.': '在紧凑的应用框架区域中显示正在进行的后台任务。',
   'Basic and default values': '基础用法与默认值',
+  'Wheel selection': '滚轮选择',
   'Basic range': '基础范围',
   'Basic time range': '基础时间范围',
   'Both directions': '双向滚动',

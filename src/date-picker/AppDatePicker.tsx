@@ -1,18 +1,12 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { CalendarLtr16Regular } from '@fluentui/react-icons/svg/calendar-ltr'
 import { useAppFieldContext } from '../field/AppFieldContext'
 import { useAppLocale } from '../localization/useAppLocale'
-import {
-  OverlayParentContext,
-} from '../overlay/OverlayTreeContext'
+import { OverlayParentContext } from '../overlay/OverlayTreeContext'
 import { getAnchoredOverlaySurfaceStyle } from '../overlay/getAnchoredOverlaySurfaceStyle'
 import { AppCalendar } from './AppCalendar'
+import { AppDateWheel } from './AppDateWheel'
 import { findAvailableDate, isCalendarDateDisabled } from './calendarMath'
 import { formatAppDateISO } from './dateFormat'
 import {
@@ -24,9 +18,12 @@ import {
 import type {
   AppDatePickerProps,
   AppDateValue,
+  AppMonthDayPickerProps,
+  AppMonthDayValue,
 } from './types'
 import { useDatePickerOverlay } from './useDatePickerOverlay'
 import '../input-frame/AppInputFrame.css'
+import '../styles/picker-panel.css'
 import './AppDatePicker.css'
 
 function getInitialDate(
@@ -37,36 +34,62 @@ function getInitialDate(
 ) {
   const today = clampAppDate(getTodayAppDate(), minValue, maxValue)
   const candidate =
-    value &&
-    !isCalendarDateDisabled(
-      value,
-      minValue,
-      maxValue,
-      isDateUnavailable,
-    )
+    value && !isCalendarDateDisabled(value, minValue, maxValue, isDateUnavailable)
       ? value
       : today
 
   return (
-    findAvailableDate(
-      candidate,
-      1,
-      minValue,
-      maxValue,
-      isDateUnavailable,
-    ) ??
-    findAvailableDate(
-      candidate,
-      -1,
-      minValue,
-      maxValue,
-      isDateUnavailable,
-    ) ??
+    findAvailableDate(candidate, 1, minValue, maxValue, isDateUnavailable) ??
+    findAvailableDate(candidate, -1, minValue, maxValue, isDateUnavailable) ??
     candidate
   )
 }
 
-export function AppDatePicker({
+// A leap year lets the wheel reuse Gregorian date validation for February 29.
+const monthDayYear = 2000
+
+function withLeapYear(value: AppMonthDayValue): AppDateValue {
+  return { year: monthDayYear, month: value.month, day: value.day }
+}
+
+function toMonthDay({ month, day }: AppDateValue): AppMonthDayValue {
+  return { month, day }
+}
+
+export function AppDatePicker(props: AppDatePickerProps | AppMonthDayPickerProps) {
+  if (props.precision !== 'month-day') return <DatePicker key="date" {...props} />
+
+  const {
+    precision,
+    value,
+    defaultValue,
+    minValue,
+    maxValue,
+    onValueChange,
+    isDateUnavailable,
+    ...fieldProps
+  } = props
+  return (
+    <DatePicker
+      {...fieldProps}
+      defaultValue={defaultValue == null ? defaultValue : withLeapYear(defaultValue)}
+      isDateUnavailable={
+        isDateUnavailable && ((date) => isDateUnavailable(toMonthDay(date)))
+      }
+      key={precision}
+      maxValue={withLeapYear(maxValue ?? { month: 12, day: 31 })}
+      minValue={withLeapYear(minValue ?? { month: 1, day: 1 })}
+      monthDay
+      onValueChange={
+        onValueChange && ((date) => onValueChange(date ? toMonthDay(date) : null))
+      }
+      pickerMode="wheel"
+      value={value == null ? value : withLeapYear(value)}
+    />
+  )
+}
+
+function DatePicker({
   value,
   defaultValue = null,
   onValueChange,
@@ -77,6 +100,8 @@ export function AppDatePicker({
   maxValue,
   isDateUnavailable,
   allowClear = false,
+  monthDay = false,
+  pickerMode = 'calendar',
   showOutsideDays = true,
   disabled,
   readOnly = false,
@@ -86,7 +111,7 @@ export function AppDatePicker({
   id,
   className,
   style,
-}: AppDatePickerProps) {
+}: AppDatePickerProps & { monthDay?: boolean }) {
   const field = useAppFieldContext()
   const { locale, messages } = useAppLocale()
   const controlled = value !== undefined
@@ -100,17 +125,13 @@ export function AppDatePicker({
   const calendarButtonRef = useRef<HTMLButtonElement | null>(null)
   const openerRef = useRef<HTMLElement | null>(null)
   const overlayRef = useRef<HTMLDivElement | null>(null)
-  const initialDate = getInitialDate(
-    selectedValue ?? null,
-    minValue,
-    maxValue,
-    isDateUnavailable,
+  const [focusedDate, setFocusedDate] = useState(() =>
+    pickerMode === 'wheel'
+      ? getTodayAppDate()
+      : getInitialDate(selectedValue ?? null, minValue, maxValue, isDateUnavailable),
   )
-  const [focusedDate, setFocusedDate] = useState(initialDate)
-  const [displayedMonth, setDisplayedMonth] = useState(
-    startOfMonth(initialDate),
-  )
-  const wasOpenRef = useRef(false)
+  const [displayedMonth, setDisplayedMonth] = useState(() => startOfMonth(focusedDate))
+  const wasCalendarOpenRef = useRef(false)
   const overlay = useDatePickerOverlay({
     open,
     defaultOpen,
@@ -121,11 +142,12 @@ export function AppDatePicker({
       (openerRef.current ?? calendarButtonRef.current)?.focus({
         preventScroll: true,
       }),
-    dependencies: [locale],
+    dependencies: [locale, pickerMode],
   })
 
   useEffect(() => {
-    if (overlay.visible && !wasOpenRef.current) {
+    const calendarOpen = overlay.visible && pickerMode === 'calendar'
+    if (calendarOpen && !wasCalendarOpenRef.current) {
       const next = getInitialDate(
         selectedValue ?? null,
         minValue,
@@ -135,18 +157,20 @@ export function AppDatePicker({
       setFocusedDate(next)
       setDisplayedMonth(startOfMonth(next))
     }
-    wasOpenRef.current = overlay.visible
+    wasCalendarOpenRef.current = calendarOpen
   }, [
     isDateUnavailable,
     maxValue,
     minValue,
     overlay.visible,
+    pickerMode,
     selectedValue,
   ])
 
   const displayText = selectedValue
     ? new Intl.DateTimeFormat(locale, {
-        year: 'numeric',
+        calendar: monthDay ? 'gregory' : undefined,
+        year: monthDay ? undefined : 'numeric',
         month: '2-digit',
         day: '2-digit',
       }).format(appDateToLocalDate(selectedValue))
@@ -156,7 +180,7 @@ export function AppDatePicker({
     onValueChange?.(next)
   }
   const selectDate = (next: AppDateValue) => {
-    if (readOnly) return
+    if (readOnly || resolvedDisabled) return
     setValue(next)
     overlay.requestClose('apply')
   }
@@ -172,36 +196,55 @@ export function AppDatePicker({
       openCalendar(event.currentTarget)
     }
   }
-  const popup = overlay.visible && typeof document !== 'undefined' ? (
-    <OverlayParentContext.Provider value={overlay.overlayTree.overlayId}>
-      <div
-        className="app-date-picker__popup"
-        data-placement={overlay.position.placement}
-        ref={overlayRef}
-        style={getAnchoredOverlaySurfaceStyle({
-          position: overlay.position,
-          hasOverlayHost: Boolean(overlay.overlayHost),
-        })}
-      >
-        <AppCalendar
-          dialogLabel={messages.datePicker.dialogLabel}
-          displayedMonth={displayedMonth}
-          focusedDate={focusedDate}
-          isDateUnavailable={isDateUnavailable}
-          maxValue={maxValue}
-          minValue={minValue}
-          navigationCancelRef={overlay.navigationCancelRef}
-          onDateSelect={selectDate}
-          onDisplayedMonthChange={setDisplayedMonth}
-          onFocusedDateChange={setFocusedDate}
-          selectedDate={selectedValue}
-          selectionDisabled={readOnly}
-          showOutsideDays={showOutsideDays}
-          visibleMonths={1}
-        />
-      </div>
-    </OverlayParentContext.Provider>
-  ) : null
+  const placeholder = monthDay
+    ? messages.datePicker.monthDayPlaceholder
+    : messages.datePicker.placeholder
+  const today = getTodayAppDate()
+  const formValue = name && selectedValue ? formatAppDateISO(selectedValue) : ''
+  const popup =
+    overlay.visible && typeof document !== 'undefined' ? (
+      <OverlayParentContext.Provider value={overlay.overlayTree.overlayId}>
+        <div
+          className="app-picker-popup app-date-picker__popup"
+          data-placement={overlay.position.placement}
+          ref={overlayRef}
+          style={getAnchoredOverlaySurfaceStyle({
+            position: overlay.position,
+            hasOverlayHost: Boolean(overlay.overlayHost),
+          })}
+        >
+          {pickerMode === 'wheel' ? (
+            <AppDateWheel
+              initialValue={selectedValue ?? (monthDay ? withLeapYear(today) : today)}
+              isDateUnavailable={isDateUnavailable}
+              maxValue={maxValue}
+              minValue={minValue}
+              monthDay={monthDay}
+              onApply={selectDate}
+              onCancel={() => overlay.requestClose('cancel')}
+              readOnly={readOnly || resolvedDisabled}
+            />
+          ) : (
+            <AppCalendar
+              dialogLabel={messages.datePicker.dialogLabel}
+              displayedMonth={displayedMonth}
+              focusedDate={focusedDate}
+              isDateUnavailable={isDateUnavailable}
+              maxValue={maxValue}
+              minValue={minValue}
+              navigationCancelRef={overlay.navigationCancelRef}
+              onDateSelect={selectDate}
+              onDisplayedMonthChange={setDisplayedMonth}
+              onFocusedDateChange={setFocusedDate}
+              selectedDate={selectedValue}
+              selectionDisabled={readOnly}
+              showOutsideDays={showOutsideDays}
+              visibleMonths={1}
+            />
+          )}
+        </div>
+      </OverlayParentContext.Provider>
+    ) : null
 
   return (
     <>
@@ -239,7 +282,7 @@ export function AppDatePicker({
           ref={displayRef}
           type="button"
         >
-          {displayText ?? messages.datePicker.placeholder}
+          {displayText ?? placeholder}
         </button>
         {allowClear && selectedValue && !resolvedDisabled && !readOnly ? (
           <button
@@ -275,12 +318,10 @@ export function AppDatePicker({
           disabled={resolvedDisabled}
           name={name}
           type="hidden"
-          value={selectedValue ? formatAppDateISO(selectedValue) : ''}
+          value={monthDay && formValue ? `--${formValue.slice(5)}` : formValue}
         />
       ) : null}
-      {popup
-        ? createPortal(popup, overlay.overlayHost ?? document.body)
-        : null}
+      {popup ? createPortal(popup, overlay.overlayHost ?? document.body) : null}
     </>
   )
 }

@@ -14,6 +14,7 @@ import {
   normalizeMinuteStep,
 } from './timeMath'
 import type { AppTimeValue } from './types'
+import '../styles/picker-panel.css'
 import './AppTimePicker.css'
 
 interface AppTimePanelProps {
@@ -207,7 +208,7 @@ export function AppTimePanel({
       : formatAppTime({ hour, minute: 0 }, locale, 12).replace(':00', '')
 
   return (
-    <div className="app-time-panel" ref={rootRef}>
+    <div className="app-time-panel app-picker-panel" ref={rootRef}>
       {!hasAvailableValue ? (
         <div
           className="app-time-panel__empty"
@@ -217,12 +218,12 @@ export function AppTimePanel({
         </div>
       ) : null}
       <div className="app-time-panel__column">
-        <div className="app-time-panel__label">
+        <div className="app-time-panel__label app-picker-panel__label">
           {messages.timePicker.hourLabel}
         </div>
         <AppScrollArea
           aria-label={messages.timePicker.hourLabel}
-          className="app-time-panel__list-scroll"
+          className="app-time-panel__list-scroll app-picker-panel__track"
           fill
           role="listbox"
           viewportClassName="app-time-panel__list"
@@ -233,7 +234,7 @@ export function AppTimePanel({
             return (
               <button
                 aria-selected={selected}
-                className="app-time-panel__option"
+                className="app-time-panel__option app-picker-panel__option"
                 disabled={disabled}
                 key={hour}
                 onClick={() => selectHour(hour)}
@@ -254,12 +255,12 @@ export function AppTimePanel({
         </AppScrollArea>
       </div>
       <div className="app-time-panel__column">
-        <div className="app-time-panel__label">
+        <div className="app-time-panel__label app-picker-panel__label">
           {messages.timePicker.minuteLabel}
         </div>
         <AppScrollArea
           aria-label={messages.timePicker.minuteLabel}
-          className="app-time-panel__list-scroll"
+          className="app-time-panel__list-scroll app-picker-panel__track"
           fill
           role="listbox"
           viewportClassName="app-time-panel__list"
@@ -270,7 +271,7 @@ export function AppTimePanel({
             return (
               <button
                 aria-selected={selected}
-                className="app-time-panel__option"
+                className="app-time-panel__option app-picker-panel__option"
                 disabled={disabled}
                 key={minute}
                 onClick={() => selectMinute(minute)}

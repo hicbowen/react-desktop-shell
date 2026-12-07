@@ -85,7 +85,6 @@ export function AppCalendar({
   const suppressDateHover = useRef(false)
   const [navigation, setNavigation] = useState<CalendarMonthNavigation | null>(null)
   const titleId = useId()
-  const navigationId = useId()
   const minDate = minValue ?? MIN_CALENDAR_DATE
   const maxDate = maxValue ?? MAX_CALENDAR_DATE
   const earliestMonth = startOfMonth(minDate)
@@ -111,11 +110,10 @@ export function AppCalendar({
     month: 'long',
   })
   const yearFormatter = new Intl.NumberFormat(locale, { useGrouping: false })
-  const navigationYear =
-    navigation &&
-    Math.max(earliestMonth.year, Math.min(navigation.year, latestMonth.year))
-  const headerMonth =
-    navigationYear === null ? firstMonth : { ...firstMonth, year: navigationYear }
+  const navigationYear = Math.max(
+    earliestMonth.year,
+    Math.min(navigation?.year ?? firstMonth.year, latestMonth.year),
+  )
 
   useEffect(() => {
     if (navigation) return
@@ -150,12 +148,8 @@ export function AppCalendar({
   }, [closeNavigation, navigation, navigationCancelRef])
 
   const openNavigation = (mode: CalendarMonthNavigation['mode']) => {
-    if (navigation?.mode === mode) {
-      closeNavigation()
-      return
-    }
     onDateHover?.(null)
-    setNavigation({ mode, year: navigationYear ?? firstMonth.year })
+    setNavigation({ mode, year: firstMonth.year })
   }
 
   const navigateToMonth = (
@@ -301,101 +295,101 @@ export function AppCalendar({
           .map((month) => monthFormatter.format(appDateToLocalDate(month)))
           .join(' · ')}
       </div>
-      <header
-        className="app-calendar__header"
-        data-choosing={navigation ? true : undefined}
-      >
-        <button
-          aria-label={messages.datePicker.previousMonthLabel}
-          className="app-calendar__nav"
-          disabled={Boolean(navigation) || !canMovePrevious}
-          onClick={() => moveMonth(-1)}
-          type="button"
-        >
-          <ChevronLeft16Regular aria-hidden="true" focusable="false" />
-        </button>
-        <div className="app-calendar__titles">
-          <div className="app-calendar__title">
-            {monthFormatter
-              .formatToParts(appDateToLocalDate(headerMonth))
-              .map((part, index) => {
-                if (part.type !== 'year' && part.type !== 'month') return part.value
-                const mode = part.type
-                const label =
-                  mode === 'year' ? yearFormatter.format(headerMonth.year) : part.value
-                const action =
-                  mode === 'year'
-                    ? messages.datePicker.chooseYear
-                    : messages.datePicker.chooseMonth
-                return (
-                  <button
-                    aria-controls={navigation?.mode === mode ? navigationId : undefined}
-                    aria-expanded={navigation?.mode === mode}
-                    aria-label={`${action} · ${label}`}
-                    className="app-calendar__title-button"
-                    key={index}
-                    onClick={() => openNavigation(mode)}
-                    ref={mode === 'year' ? yearButtonRef : monthButtonRef}
-                    type="button"
-                  >
-                    {label}
-                  </button>
-                )
-              })}
-          </div>
-          {months[1] && !navigation && (
-            <div className="app-calendar__title">
-              {monthFormatter.format(appDateToLocalDate(months[1]))}
-            </div>
-          )}
-        </div>
-        <button
-          aria-label={messages.datePicker.nextMonthLabel}
-          className="app-calendar__nav"
-          disabled={Boolean(navigation) || !canMoveNext}
-          onClick={() => moveMonth(1)}
-          type="button"
-        >
-          <ChevronRight16Regular aria-hidden="true" focusable="false" />
-        </button>
-      </header>
       {navigation ? (
         <AppCalendarMonthNavigation
           displayedMonth={firstMonth}
           earliestMonth={earliestMonth}
-          id={navigationId}
           key={navigation.mode}
           latestMonth={latestMonth}
-          navigation={{ mode: navigation.mode, year: headerMonth.year }}
+          navigation={{ mode: navigation.mode, year: navigationYear }}
+          onClose={closeNavigation}
+          onOpenYears={() => setNavigation({ mode: 'year', year: navigationYear })}
           onChooseMonth={chooseMonth}
           onChooseYear={(year) => setNavigation({ mode: 'month', year })}
         />
       ) : (
-        <div className="app-calendar__months">
-          {months.map((month) => (
-            <AppCalendarGrid
-              focusedDate={focusedDate}
-              isDateUnavailable={isDateUnavailable}
-              key={`${month.year}-${month.month}`}
-              maxValue={maxValue}
-              minValue={minValue}
-              month={month}
-              onDateHover={
-                onDateHover &&
-                ((value) => {
-                  if (!suppressDateHover.current) onDateHover(value)
-                })
-              }
-              onDateSelect={onDateSelect}
-              onDayKeyDown={handleDayKeyDown}
-              previewRange={previewRange}
-              selectedDate={selectedDate}
-              selectedRange={selectedRange}
-              selectionDisabled={selectionDisabled}
-              showOutsideDays={showOutsideDays}
-            />
-          ))}
-        </div>
+        <>
+          <header className="app-calendar__header">
+            <button
+              aria-label={messages.datePicker.previousMonthLabel}
+              className="app-calendar__nav"
+              disabled={!canMovePrevious}
+              onClick={() => moveMonth(-1)}
+              type="button"
+            >
+              <ChevronLeft16Regular aria-hidden="true" focusable="false" />
+            </button>
+            <div className="app-calendar__titles">
+              <div className="app-calendar__title">
+                {monthFormatter
+                  .formatToParts(appDateToLocalDate(firstMonth))
+                  .map((part, index) => {
+                    if (part.type !== 'year' && part.type !== 'month') return part.value
+                    const mode = part.type
+                    const label =
+                      mode === 'year'
+                        ? yearFormatter.format(firstMonth.year)
+                        : part.value
+                    const action =
+                      mode === 'year'
+                        ? messages.datePicker.chooseYear
+                        : messages.datePicker.chooseMonth
+                    return (
+                      <button
+                        aria-label={`${action} · ${label}`}
+                        className="app-calendar__title-button"
+                        key={index}
+                        onClick={() => openNavigation(mode)}
+                        ref={mode === 'year' ? yearButtonRef : monthButtonRef}
+                        type="button"
+                      >
+                        {label}
+                      </button>
+                    )
+                  })}
+              </div>
+              {months[1] && (
+                <div className="app-calendar__title">
+                  {monthFormatter.format(appDateToLocalDate(months[1]))}
+                </div>
+              )}
+            </div>
+            <button
+              aria-label={messages.datePicker.nextMonthLabel}
+              className="app-calendar__nav"
+              disabled={!canMoveNext}
+              onClick={() => moveMonth(1)}
+              type="button"
+            >
+              <ChevronRight16Regular aria-hidden="true" focusable="false" />
+            </button>
+          </header>
+          <div className="app-calendar__months">
+            {months.map((month) => (
+              <AppCalendarGrid
+                focusedDate={focusedDate}
+                isDateUnavailable={isDateUnavailable}
+                key={`${month.year}-${month.month}`}
+                maxValue={maxValue}
+                minValue={minValue}
+                month={month}
+                onDateHover={
+                  onDateHover &&
+                  ((value) => {
+                    if (!suppressDateHover.current) onDateHover(value)
+                  })
+                }
+                onDateSelect={onDateSelect}
+                onDayKeyDown={handleDayKeyDown}
+                previewRange={previewRange}
+                selectedDate={selectedDate}
+                selectedRange={selectedRange}
+                selectionDisabled={selectionDisabled}
+                showOutsideDays={showOutsideDays}
+              />
+            ))}
+          </div>
+        </>
       )}
     </div>
   )

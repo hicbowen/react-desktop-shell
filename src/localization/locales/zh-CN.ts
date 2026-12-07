@@ -345,6 +345,12 @@ export const zhCNMessages = {
     chooseYear: "选择年份",
     previousYears: "上一组年份",
     nextYears: "下一组年份",
+    yearLabel: "年份",
+    monthLabel: "月份",
+    dayLabel: "日期",
+    jumpToYear: "跳转年份",
+    monthDayPlaceholder: "选择月日",
+    noAvailableDate: "没有可选日期",
     dialogLabel: "日期选择器",
   },
   dateRangePicker: {

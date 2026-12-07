@@ -1,15 +1,12 @@
 .app-time-panel {
   --app-time-picker-column-height: 220px;
   --app-time-picker-option-height: 32px;
+  --app-picker-option-height: var(--app-time-picker-option-height);
   min-height: 0;
   flex: 1 1 auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(86px, 1fr));
-  gap: 8px;
-  padding: 10px;
   overflow: hidden;
-  color: var(--app-shell-text-color, #1f1f1f);
-  font-size: var(--rds-font-size-control, 13px);
 }
 
 .app-time-panel__empty {
@@ -27,61 +24,17 @@
   flex-direction: column;
 }
 
-.app-time-panel__label {
-  height: 24px;
-  color: var(--app-shell-muted-text-color, rgb(0 0 0 / 62%));
-  font-size: 11px;
-  font-weight: 600;
-  text-align: center;
-}
-
 .app-time-panel__list-scroll {
   --app-scrollbar-track-hover-color: color-mix(in srgb, currentcolor 4%, transparent);
   --app-scrollbar-track-active-color: color-mix(in srgb, currentcolor 7%, transparent);
   min-height: 0;
   flex: 1 1 var(--app-time-picker-column-height);
   height: auto;
-  box-sizing: border-box;
-  overflow: hidden;
-  border: 1px solid var(--app-shell-border-color, rgb(0 0 0 / 12%));
-  border-radius: var(--rds-radius-control, 4px);
 }
 
 .app-time-panel__list {
   display: grid;
   align-content: start;
-}
-
-.app-time-panel__option {
-  min-height: var(--app-time-picker-option-height);
-  padding: 0 8px;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  border-radius: var(--rds-radius-control, 4px);
-  font: inherit;
-}
-
-.app-time-panel__option:hover:not(:disabled) {
-  background: var(--app-shell-hover-bg, rgb(0 0 0 / 5%));
-}
-
-.app-time-panel__option[aria-selected='true'] {
-  color: var(--app-shell-accent-text-color, #fff);
-  background: var(--app-shell-accent-color, #115ea3);
-}
-
-.app-time-panel__option[aria-selected='true']:hover:not(:disabled) {
-  background: var(--app-shell-accent-hover-color, #0f548f);
-}
-
-.app-time-panel__option:focus-visible {
-  outline: 2px solid var(--rds-state-focus-ring, var(--app-shell-accent-color, #115ea3));
-  outline-offset: -2px;
-}
-
-.app-time-panel__option:disabled {
-  color: var(--app-shell-disabled-text-color, rgb(0 0 0 / 36%));
 }
 
 .app-time-picker {
@@ -143,56 +96,11 @@
 }
 
 .app-time-picker__popup {
-  position: fixed;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: calc(100vw - 16px);
   min-width: var(--app-time-picker-popup-width, 210px);
   overflow: hidden;
-  pointer-events: auto;
-  color: var(--app-shell-text-color, #1f1f1f);
-  background: var(--app-shell-card-bg, #fff);
-  border: 1px solid var(--app-shell-border-color, rgb(0 0 0 / 14%));
-  border-radius: var(--rds-radius-overlay, 8px);
-  box-shadow: 0 6px 18px rgb(0 0 0 / 16%);
-  animation: app-time-picker-enter var(--rds-motion-fast, 120ms)
-    var(--rds-ease-enter, ease-out);
-}
-
-.app-time-picker__footer {
-  min-height: 46px;
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border-top: 1px solid var(--app-shell-border-color, rgb(0 0 0 / 12%));
-}
-
-.app-time-picker__action {
-  min-width: 68px;
-}
-
-@keyframes app-time-picker-enter {
-  from {
-    opacity: 0;
-    transform: translateY(-2px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .app-time-picker__popup {
-    animation: none;
-  }
 }
 
 .app-time-range-picker {

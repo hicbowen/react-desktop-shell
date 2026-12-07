@@ -1,9 +1,12 @@
 import type { CSSProperties } from 'react'
 
-export interface AppDateValue {
-  year: number
+export interface AppMonthDayValue {
   month: number
   day: number
+}
+
+export interface AppDateValue extends AppMonthDayValue {
+  year: number
 }
 
 export interface AppDateRangeValue {
@@ -31,18 +34,17 @@ export interface AppCalendarProps {
   style?: CSSProperties
 }
 
-export interface AppDatePickerProps {
-  value?: AppDateValue | null
-  defaultValue?: AppDateValue | null
-  onValueChange?: (value: AppDateValue | null) => void
+interface AppDatePickerBaseProps<Value> {
+  value?: Value | null
+  defaultValue?: Value | null
+  onValueChange?: (value: Value | null) => void
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  minValue?: AppDateValue
-  maxValue?: AppDateValue
-  isDateUnavailable?: (value: AppDateValue) => boolean
+  minValue?: Value
+  maxValue?: Value
+  isDateUnavailable?: (value: Value) => boolean
   allowClear?: boolean
-  showOutsideDays?: boolean
   disabled?: boolean
   readOnly?: boolean
   required?: boolean
@@ -51,6 +53,17 @@ export interface AppDatePickerProps {
   id?: string
   className?: string
   style?: CSSProperties
+}
+
+export interface AppDatePickerProps extends AppDatePickerBaseProps<AppDateValue> {
+  precision?: 'date'
+  pickerMode?: 'calendar' | 'wheel'
+  showOutsideDays?: boolean
+}
+
+export interface AppMonthDayPickerProps extends AppDatePickerBaseProps<AppMonthDayValue> {
+  precision: 'month-day'
+  pickerMode?: 'wheel'
 }
 
 export interface AppDateRangePickerProps {

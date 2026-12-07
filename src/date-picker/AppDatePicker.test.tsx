@@ -95,6 +95,69 @@ describe('AppDatePicker', () => {
         ?.click(),
     )
 
+  const wheelColumn = (label: string) =>
+    Array.from(popup()!.querySelectorAll<HTMLElement>('[role="listbox"]')).find(
+      (list) => document.getElementById(list.getAttribute('aria-labelledby')!)?.textContent === label,
+    )!
+  const wheelAction = (text: string) =>
+    Array.from(popup()!.querySelectorAll<HTMLButtonElement>('footer button')).find(
+      (button) => button.textContent === text,
+    )!
+
+  it('previews scrolling, cancels the draft, and supports jumping to a year', () => {
+    const change = vi.fn()
+    render(<AppDatePicker defaultOpen name="date" onValueChange={change} pickerMode="wheel" defaultValue={{ year: 2024, month: 2, day: 29 }} />)
+    const years = wheelColumn('Year')
+    act(() => {
+      years.scrollTop = 2025 * 32
+      years.dispatchEvent(new Event('scroll'))
+    })
+    expect(years.querySelector('[aria-selected="true"]')?.textContent).toBe('2025')
+    expect(wheelColumn('Day').querySelector('[aria-selected="true"]')?.textContent).toBe('28')
+    expect(change).not.toHaveBeenCalled()
+    act(() => wheelAction('Cancel').click())
+    act(() => display().click())
+    expect(wheelColumn('Year').querySelector('[aria-selected="true"]')?.textContent).toBe('2024')
+
+    expect(popup()?.querySelector('.app-date-wheel__edit')).toBeNull()
+    act(() => wheelColumn('Year').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
+    const input = popup()!.querySelector<HTMLInputElement>('.app-date-wheel__edit')!
+    expect(document.activeElement).toBe(input)
+    act(() => {
+      input.value = '1996'
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    })
+    act(() => wheelAction('Confirm').click())
+    expect(change).toHaveBeenCalledExactlyOnceWith({ year: 1996, month: 2, day: 29 })
+    expect(container.querySelector<HTMLInputElement>('input[name="date"]')?.value).toBe('1996-02-29')
+  })
+
+  it('selects leap day without exposing a year in callbacks or form values', () => {
+    const change = vi.fn()
+    const unavailable = vi.fn(({ day }) => day === 28)
+    render(
+      <AppDatePicker
+        defaultOpen
+        defaultValue={{ month: 2, day: 28 }}
+        isDateUnavailable={unavailable}
+        minValue={{ month: 2, day: 27 }}
+        maxValue={{ month: 2, day: 29 }}
+        name="birthday"
+        onValueChange={change}
+        precision="month-day"
+      />,
+    )
+    expect(wheelColumn('Year')).toBeUndefined()
+    expect(wheelColumn('Day').querySelector('[aria-selected="true"]')?.textContent).toBe('27')
+    const nextDay = wheelColumn('Day')
+    act(() => nextDay.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })))
+    expect(change).not.toHaveBeenCalled()
+    act(() => wheelAction('Confirm').click())
+    expect(unavailable).toHaveBeenCalledWith({ month: 2, day: 29 })
+    expect(change).toHaveBeenCalledExactlyOnceWith({ month: 2, day: 29 })
+    expect(container.querySelector<HTMLInputElement>('input[name="birthday"]')?.value).toBe('--02-29')
+  })
+
   it('supports uncontrolled selection, clear, and hidden form values', () => {
     const change = vi.fn()
     render(

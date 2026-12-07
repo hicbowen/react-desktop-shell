@@ -79,7 +79,7 @@
   --rds-space-7: 28px;
   --rds-space-8: 32px;
 
-  --app-shell-chrome-bg: var(--app-theme-light-chrome-bg, #f3f3f3);
+  --app-shell-chrome-bg: var(--app-theme-light-chrome-bg, #e8e9ec);
   --app-shell-content-bg: var(--app-theme-light-content-bg, #f7f8fa);
   --app-shell-surface-bg: var(--app-theme-light-surface-bg, #ffffff);
   --app-shell-card-bg: var(--app-theme-light-card-bg, #fbfbfb);
@@ -195,8 +195,8 @@
   --app-shell-toast-shadow:
     0 10px 28px rgb(0 0 0 / 16%),
     0 2px 8px rgb(0 0 0 / 10%);
-  --app-shell-content-margin: 0;
-  --app-shell-content-radius: var(--rds-radius-overlay) 0 0 0;
+  --app-shell-content-margin: 0 var(--rds-space-1) var(--rds-space-1) 0;
+  --app-shell-content-radius: var(--rds-radius-overlay);
   --app-shell-content-border-color: var(--app-shell-border-color);
   --app-titlebar-height: 38px;
   --app-sidebar-expanded-width: 316px;
@@ -358,7 +358,9 @@
   grid-template-columns: 0 minmax(0, 1fr);
 }
 
-.app-shell--pane-minimal {
+.app-shell.app-shell--pane-minimal {
+  --app-shell-content-margin: 0;
+  --app-shell-content-radius: 0;
   grid-template-columns: 0 minmax(0, 1fr);
 }
 
@@ -515,10 +517,6 @@
   background: var(--app-shell-content-bg);
   border: 0;
   border-radius: var(--app-shell-content-radius);
-}
-
-.app-shell--pane-minimal .app-shell__content {
-  border-radius: 0;
 }
 
 .app-shell__pane-layer {

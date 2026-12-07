@@ -3,6 +3,7 @@
 @import "../color-picker/AppColorPicker.css";
 @import "../combo-box/AppComboBox.css";
 @import "../compact-group/AppCompactGroup.css";
+@import "./picker-panel.css";
 @import "../date-picker/AppDatePicker.css";
 @import "../field/AppField.css";
 @import "../file-picker/AppFilePicker.css";

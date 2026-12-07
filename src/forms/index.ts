@@ -31,6 +31,8 @@ export type {
   AppDateRangePickerProps,
   AppDateRangeValue,
   AppDateValue,
+  AppMonthDayPickerProps,
+  AppMonthDayValue,
 } from "../date-picker";
 export { AppField } from "../field";
 export type { AppFieldProps } from "../field";

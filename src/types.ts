@@ -54,6 +54,8 @@ export type {
   AppDateRangePickerProps,
   AppDateRangeValue,
   AppDateValue,
+  AppMonthDayPickerProps,
+  AppMonthDayValue,
 } from './date-picker/types'
 export type {
   AppTimePickerProps,

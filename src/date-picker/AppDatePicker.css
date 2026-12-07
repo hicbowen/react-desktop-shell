@@ -66,19 +66,79 @@
 }
 
 .app-date-picker__popup {
-  position: fixed;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: calc(100vw - 16px);
   overflow: auto;
-  pointer-events: auto;
-  color: var(--app-shell-text-color, #1f1f1f);
-  background: var(--app-shell-card-bg, #fff);
-  border: 1px solid var(--app-shell-border-color, rgb(0 0 0 / 14%));
-  border-radius: var(--rds-radius-overlay, 8px);
-  box-shadow: 0 6px 18px rgb(0 0 0 / 16%);
-  animation: app-date-picker-enter var(--rds-motion-fast, 120ms)
-    var(--rds-ease-enter, ease-out);
+}
+
+.app-date-wheel {
+  min-width: 210px;
+}
+
+.app-date-wheel__columns {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(66px, 1fr);
+}
+
+.app-date-wheel__track {
+  position: relative;
+}
+
+.app-date-wheel__list {
+  height: calc(5 * var(--app-picker-option-height));
+  overflow: hidden auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.app-date-wheel__list[aria-readonly='true'],
+.app-date-wheel__list[data-editing] {
+  overflow: hidden;
+}
+
+.app-date-wheel__options {
+  position: relative;
+}
+
+.app-date-wheel__option {
+  position: absolute;
+  inset-inline: 0;
+  width: 100%;
+  height: var(--app-picker-option-height);
+}
+
+.app-date-wheel__list[aria-readonly='true'] .app-date-wheel__option {
+  pointer-events: none;
+}
+
+.app-date-wheel__option[data-editable] {
+  cursor: text;
+}
+
+.app-date-wheel__option[data-editable]:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.app-date-wheel__list[data-editing] .app-date-wheel__option[aria-selected='true'] {
+  visibility: hidden;
+}
+
+.app-date-wheel__edit {
+  position: absolute;
+  inset: calc(2 * var(--app-picker-option-height)) 0 auto;
+  width: 100%;
+  height: var(--app-picker-option-height);
+}
+
+.app-date-wheel__empty {
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-block: 4px;
+  color: var(--app-shell-muted-text-color, #616161);
+  font-size: 12px;
 }
 
 .app-date-range-picker {
@@ -243,34 +303,36 @@
   background: var(--app-shell-hover-bg, rgb(0 0 0 / 5%));
 }
 
-.app-calendar__title-button[aria-expanded='true'],
 .app-calendar__option[aria-current='date'] {
   color: var(--app-shell-accent-color, #115ea3);
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
-.app-calendar__header[data-choosing] > .app-calendar__nav {
-  visibility: hidden;
-}
-
-.app-calendar__header[data-choosing] .app-calendar__titles {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .app-calendar__chooser {
   --app-calendar-option-height: 40px;
-  box-sizing: border-box;
   width: calc(7 * var(--app-date-picker-cell-size) * var(--app-calendar-visible-months, 1) + var(--app-calendar-month-gap, 0px));
-  min-height: calc(3 * var(--app-calendar-option-height) + 16px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+}
+
+.app-calendar__chooser-title {
+  grid-column: 2;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 6px;
+  font-weight: 600;
 }
 
 .app-calendar__choices {
+  box-sizing: border-box;
+  max-width: 250px;
+  min-height: calc(3 * var(--app-calendar-option-height) + 16px);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
   gap: 4px;
+  margin-inline: auto;
+  padding-block: 4px;
 }
 
 .app-calendar__option {
@@ -280,22 +342,6 @@
 
 .app-calendar__option:disabled {
   color: var(--app-shell-disabled-text-color, rgb(0 0 0 / 36%));
-}
-
-.app-calendar__year-pages {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-}
-
-.app-calendar__year-pages .app-calendar__choices {
-  width: 100%;
-  max-width: 250px;
-}
-
-.app-calendar__year-pages .app-calendar__nav {
-  flex: 0 0 30px;
 }
 
 .app-calendar__dialog-label {
@@ -505,27 +551,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-date-picker__popup {
-    animation: none;
-  }
-
   .app-date-range-picker__segment,
   .app-date-range-picker__segment::after,
   .app-calendar *,
   .app-calendar *::before {
     scroll-behavior: auto;
     transition: none;
-  }
-}
-
-@keyframes app-date-picker-enter {
-  from {
-    opacity: 0;
-    transform: translateY(-2px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }

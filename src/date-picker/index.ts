@@ -11,4 +11,6 @@ export type {
   AppDateRangePickerProps,
   AppDateRangeValue,
   AppDateValue,
+  AppMonthDayPickerProps,
+  AppMonthDayValue,
 } from './types'

@@ -354,6 +354,12 @@ export const enUSMessages = {
     chooseYear: "Choose year",
     previousYears: "Previous years",
     nextYears: "Next years",
+    yearLabel: "Year",
+    monthLabel: "Month",
+    dayLabel: "Day",
+    jumpToYear: "Jump to year",
+    monthDayPlaceholder: "Select month and day",
+    noAvailableDate: "No available dates",
     dialogLabel: "Date picker",
   },
   dateRangePicker: {

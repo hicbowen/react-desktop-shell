@@ -229,6 +229,8 @@ export type {
   AppDateRangePickerProps,
   AppDateRangeValue,
   AppDateValue,
+  AppMonthDayPickerProps,
+  AppMonthDayValue,
   AppTimePickerProps,
   AppTimeRangePickerProps,
   AppTimeRangeValue,
